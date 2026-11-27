@@ -97,8 +97,8 @@ Representa o docente/pesquisador cadastrado a partir de seu currículo Lattes e 
 | `slug` | VARCHAR(255) | Slug legível para URL amigável (ex: `carlos-alberto-silva`). |
 | `orcid` | VARCHAR(50) | Identificador Open Researcher and Contributor ID (ex: `0000-0002-1825-0097`). |
 | `email` | VARCHAR(255) | Endereço de correio eletrônico institucional ou de contato. |
-| `department` | VARCHAR(255) | Nome completo do departamento acadêmico no CECH. |
-| `department_code` | VARCHAR(50) | Sigla institucional do departamento (`DEn`, `DPsi`, `DFil`, `DCSo`, etc.). |
+| `department` | VARCHAR(255) | Nome oficial do departamento, gravado pela importação da planilha ou pelo admin a partir do cadastro `App\Support\CechDepartments`. |
+| `department_code` | VARCHAR(50) | Código do departamento na planilha do CECH (`PS`, `LE`, `IFD`, `TPP`, `CA`…), usado em URLs, filtros e na API. As telas mostram a sigla oficial do cadastro (`DPSi`, `DL`, `DIFD`, `DTPP`…); siglas antigas gravadas (`DPsi`, `DCSo`…) valem como o mesmo departamento. |
 | `unit` | VARCHAR(255) | Unidade gestora principal (`Centro de Educação e Ciências Humanas - CECH`). |
 | `admission_year` | INT | Ano de ingresso/admissão na UFSCar. |
 | `leave_year` | INT | Ano de saída/aposentadoria (quando aplicável). |

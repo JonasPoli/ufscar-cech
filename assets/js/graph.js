@@ -192,6 +192,12 @@
         this.focusSelect.innerHTML = opts.join('');
     };
 
+    // Sigla oficial do departamento (`departmentSiglas` da API); sem ela, o código
+    Graph.prototype.siglaOf = function (code) {
+        var siglas = (this.data && this.data.departmentSiglas) || {};
+        return siglas[code] || code;
+    };
+
     Graph.prototype.fillLegend = function () {
         if (!this.legend) return;
         var self = this;
@@ -199,7 +205,7 @@
             var st = self.styles[code];
             return '<li class="inline-flex items-center gap-1.5" title="' + esc(self.data.departments[code]) + '">' +
                 '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">' + shapeSvg(st.shape, st.color) + '</svg>' +
-                '<span>' + esc(code) + '</span><span class="sr-only"> (' + esc(SHAPE_NAMES[st.shape]) + ')</span></li>';
+                '<span>' + esc(self.siglaOf(code)) + '</span><span class="sr-only"> (' + esc(SHAPE_NAMES[st.shape]) + ')</span></li>';
         });
         this.legend.innerHTML = items.join('');
     };
@@ -235,7 +241,7 @@
                 symbol: st.shape, symbolSize: n.focus ? size + 8 : size,
                 itemStyle: { color: st.color, borderColor: n.focus ? (dark ? '#fff' : '#0f172a') : (dark ? '#0f172a' : '#fff'), borderWidth: n.focus ? 3 : 1 },
                 label: { show: self.showNames && (n.focus || n.strength >= maxS * 0.08 || self.data.nodes.length <= 40) },
-                tooltipText: '<strong>' + esc(n.name) + '</strong><br>' + esc(n.department) + ' · ' + plural(n.degree, 'coautor', 'coautores') + ' na rede<br><span style="opacity:.75">Clique para destacar; clique duplo abre o perfil</span>'
+                tooltipText: '<strong>' + esc(n.name) + '</strong><br>' + esc(self.siglaOf(n.department)) + ' · ' + plural(n.degree, 'coautor', 'coautores') + ' na rede<br><span style="opacity:.75">Clique para destacar; clique duplo abre o perfil</span>'
             };
         });
         var edges = this.data.edges.map(function (e) {

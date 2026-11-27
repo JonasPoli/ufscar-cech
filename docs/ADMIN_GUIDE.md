@@ -23,7 +23,7 @@ php bin/console app:admin-user <nome_usuario> <senha>
 ## 👥 2. Gestão de Currículos Docentes (`/admin/curriculum`)
 
 Na seção **Currículos Docentes**, você pode:
-- **Pesquisar & Filtrar**: Busca instantânea por nome, ID Lattes e filtro por departamento (`DEn`, `DFil`, `DPsi`, `DCSo`, `DL`, `DCI`, `DFis`, `DGeo`).
+- **Pesquisar & Filtrar**: Busca instantânea por nome, ID Lattes e filtro por departamento, exibido pela sigla oficial (`DAC`, `DCI`, `DCSo`, `DEd`, `DFil`, `DIFD`, `DL`, `DPSi`, `DS`, `DTPP` e o Colégio de Aplicação). Nomes e siglas vêm do cadastro `App\Support\CechDepartments`.
 - **Gerenciamento de Fotos & Crawling**:
   - **Upload Individual**: Na página do currículo (`/admin/curriculum/{id}`), envie a foto oficial de qualquer pesquisador.
   - **Crawler Automático do Lattes**: Botão *Buscar no Lattes* para tentar resgatar a foto oficial via servlets do CNPq.

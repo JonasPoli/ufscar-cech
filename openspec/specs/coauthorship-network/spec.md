@@ -24,7 +24,7 @@ A rede SHALL respeitar o filtro compartilhado da pesquisa (descrito em `expert-s
 - **THEN** o par entre os dois aparece na rede, e o docente de PS é desenhado com a cor e a forma de PS
 
 ### Requirement: Conteúdo do grafo de um recorte
-O grafo de um recorte (entregue por `GET /api/v1/grafo`, descrita em `public-api`) SHALL conter as ligações mais fortes até o limite pedido em `ligacoes` (padrão 120; 0 = todas), os nós dos docentes presentes nelas (nome, foto ou iniciais, departamento, vínculo, número de ligações desenhadas e soma dos pesos), o nome de cada departamento presente e os totais de pessoas e de pares do recorte inteiro e do desenho.
+O grafo de um recorte (entregue por `GET /api/v1/grafo`, descrita em `public-api`) SHALL conter as ligações mais fortes até o limite pedido em `ligacoes` (padrão 120; 0 = todas), os nós dos docentes presentes nelas (nome, foto ou iniciais, departamento, vínculo, número de ligações desenhadas e soma dos pesos), o nome de cada departamento presente, a sigla oficial de cada departamento presente (`departmentSiglas`, por código) e os totais de pessoas e de pares do recorte inteiro e do desenho.
 
 #### Scenario: Limite padrão
 - **WHEN** alguém pede `/api/v1/grafo` sem `ligacoes` e o recorte tem 500 pares
@@ -33,6 +33,10 @@ O grafo de um recorte (entregue por `GET /api/v1/grafo`, descrita em `public-api
 #### Scenario: Todas as ligações
 - **WHEN** alguém pede `/api/v1/grafo?ligacoes=0`
 - **THEN** a resposta traz todas as ligações do recorte
+
+#### Scenario: Sigla dos departamentos
+- **WHEN** o recorte tem docentes de `SO`
+- **THEN** `departments` traz `SO` com "Departamento de Sociologia" e `departmentSiglas` traz `SO` com `DS`
 
 ### Requirement: Vizinhança de um docente
 Quando o grafo é pedido com `docente` (slug, ID Lattes ou ID numérico), o sistema SHALL entregar a vizinhança do docente: as ligações dele e as ligações entre os seus vizinhos, sem o limite de `ligacoes`, com o docente marcado como foco. O grafo SHALL destacar o docente em foco ao carregar, e a lista de pares da vizinhança MUST mostrar o docente em foco sempre à esquerda.
@@ -61,7 +65,7 @@ As publicações de um par (entregues por `GET /api/v1/grafo/par`, descrita em `
 - **THEN** a lista traz 200 e `count` é 260
 
 ### Requirement: Leitura visual do grafo
-O grafo interativo SHALL dar a cada departamento uma cor e uma forma próprias, com legenda que mostra o código, o nome completo como dica e o nome da forma para leitores de tela. O tamanho do nó MUST crescer com a soma dos pesos do docente e a espessura da ligação com o número de publicações do par. O rodapé SHALL informar "N pessoas · X de Y pares · maior espessura = mais publicações". A biblioteca de gráficos só MUST ser baixada quando a página tem um grafo.
+O grafo interativo SHALL dar a cada departamento uma cor e uma forma próprias, com legenda que mostra a sigla oficial, o nome completo como dica e o nome da forma para leitores de tela. O tamanho do nó MUST crescer com a soma dos pesos do docente e a espessura da ligação com o número de publicações do par. O rodapé SHALL informar "N pessoas · X de Y pares · maior espessura = mais publicações". A biblioteca de gráficos só MUST ser baixada quando a página tem um grafo.
 
 #### Scenario: Nomes visíveis
 - **WHEN** o grafo desenha mais de 40 pessoas
@@ -74,6 +78,10 @@ O grafo interativo SHALL dar a cada departamento uma cor e uma forma próprias, 
 #### Scenario: Falha ao consultar a rede
 - **WHEN** a consulta do grafo falha
 - **THEN** o rodapé mostra "Não foi possível consultar a rede."
+
+#### Scenario: Legenda pela sigla
+- **WHEN** o grafo tem docentes de `IFD`
+- **THEN** a legenda mostra `DIFD` com a dica "Departamento Interdisciplinar de Formação Docente"
 
 ### Requirement: Destacar um docente
 O grafo SHALL permitir escolher um docente pelo clique no nó ou pela lista "Destacar docente" (docentes desenhados em ordem alfabética, mais "Toda a rede visível"). A escolha SHALL destacar o docente e seus vizinhos, mostrar uma faixa com o nome, o número de coautores na rede desenhada, a soma das publicações das ligações desenhadas, "Ver perfil" e "Limpar seleção", e trocar a lista de pares por "Pares de {nome}". O clique duplo num nó SHALL abrir o perfil do docente.

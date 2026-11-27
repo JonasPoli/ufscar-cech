@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\Orientation;
+use App\Support\CechDepartments;
 use App\Service\Thesaurus\CountryResolverService;
 use App\Service\Thesaurus\InstitutionResolverService;
 use App\Service\Thesaurus\JournalResolverService;
@@ -340,56 +341,21 @@ class StatisticsService
 
         $rows = $conn->fetchAllAssociative($sql);
 
-        $departmentNames = [
-            'PS' => 'Departamento de Psicologia (DPsi)',
-            'DPsi' => 'Departamento de Psicologia (DPsi)',
-            'LE' => 'Departamento de Letras (DL)',
-            'DL' => 'Departamento de Letras (DL)',
-            'CS' => 'Departamento de Ciências Sociais (DCSo)',
-            'DCSo' => 'Departamento de Ciências Sociais (DCSo)',
-            'DCS' => 'Departamento de Ciências Sociais (DCSo)',
-            'AC' => 'Departamento de Artes e Comunicação (DAC)',
-            'DAC' => 'Departamento de Artes e Comunicação (DAC)',
-            'IFD' => 'Departamento de Metodologia de Ensino / Formação Docente',
-            'DME' => 'Departamento de Metodologia de Ensino (DME)',
-            'ED' => 'Departamento de Educação (DEd)',
-            'DEd' => 'Departamento de Educação (DEd)',
-            'DEC' => 'Departamento de Educação e Comunicação (DEC)',
-            'TPP' => 'Departamento de Teoria e Prática Pedagógica (DTPP)',
-            'DTPP' => 'Departamento de Teoria e Prática Pedagógica (DTPP)',
-            'DTE' => 'Departamento de Teoria e Prática da Educação (DTE)',
-            'CI' => 'Departamento de Ciência da Informação (DCI)',
-            'DCI' => 'Departamento de Ciência da Informação (DCI)',
-            'FI' => 'Departamento de Filosofia (DFil)',
-            'FIL' => 'Departamento de Filosofia (DFil)',
-            'DFil' => 'Departamento de Filosofia (DFil)',
-            'SO' => 'Departamento de Sociologia (DSo)',
-            'DSo' => 'Departamento de Sociologia (DSo)',
-            'CA' => 'Departamento de Ciências Ambientais (DCAm)',
-            'DCA' => 'Departamento de Ciências Ambientais (DCAm)',
-            'DCAm' => 'Departamento de Ciências Ambientais (DCAm)',
-            'Outros' => 'Outros Departamentos / Sem Lotação Direta',
-        ];
-
         $aggregated = [];
         foreach ($rows as $r) {
             $code = trim((string)$r['deptCode']);
-            if ($code === 'DCSo') {
-                $code = 'CS';
-            }
+            $code = CechDepartments::canonicalCode($code) ?? $code;
             if ($code === '') {
                 $code = 'Outros';
             }
 
             $rawName = trim((string)$r['deptName']);
-            $name = $departmentNames[$code] ?? $rawName;
-            if (preg_match('/^Departamento \(([A-Za-z]+)\)$/', $name, $m)) {
-                $name = $departmentNames[$m[1]] ?? $name;
-            }
+            $name = CechDepartments::name($code) ?? $rawName;
 
             if (!isset($aggregated[$code])) {
                 $aggregated[$code] = [
                     'deptCode' => $code,
+                    'deptSigla' => CechDepartments::sigla($code),
                     'deptName' => $name,
                     'total' => 0,
                 ];
@@ -1214,7 +1180,16 @@ class StatisticsService
             ORDER BY collaborations DESC, r1.id ASC, r2.id ASC
         ";
 
-        return $conn->fetchAllAssociative($sql);
+        // Departamentos pela sigla oficial (exibição e CSV da aba Rede)
+        return array_map(static function (array $row): array {
+            foreach (['dept1', 'dept2'] as $key) {
+                if (($row[$key] ?? '') !== '' && $row[$key] !== null) {
+                    $row[$key] = CechDepartments::sigla((string)$row[$key]);
+                }
+            }
+
+            return $row;
+        }, $conn->fetchAllAssociative($sql));
     }
 
     /**
@@ -1539,21 +1514,6 @@ class StatisticsService
             ORDER BY r.full_name ASC
         ");
 
-        $departmentNames = [
-            'PS' => 'Psicologia (DPPSI)',
-            'LE' => 'Letras (DL)',
-            'CS' => 'Ciências Sociais (DCMSO)',
-            'AC' => 'Artes e Comunicação (DAC)',
-            'IFD' => 'Educação Física (DEF)',
-            'ED' => 'Educação (DED)',
-            'TPP' => 'Teoria e Prática Pedagógica (DTE)',
-            'CI' => 'Ciência da Informação (DCI)',
-            'FI' => 'Filosofia (DF)',
-            'SO' => 'Sociologia (DSo)',
-            'CA' => 'Metodologia e Ensino (DEC)',
-            'CECH' => 'Geral CECH',
-            'DCSo' => 'Ciências Sociais (DCMSO)'
-        ];
 
         $allEdus = $conn->fetchAllAssociative("
             SELECT researcher_id, level, institution_name, start_year, end_year
@@ -1572,8 +1532,9 @@ class StatisticsService
         $departmentsMap = [];
 
         foreach ($researchers as $r) {
-            $deptCode = $r['department_code'] ?: ($r['department'] ?: 'CECH');
-            $deptName = $departmentNames[$deptCode] ?? ($r['department'] ?: $deptCode);
+            $deptCode = CechDepartments::canonicalCode($r['department_code'])
+                ?? ($r['department_code'] ?: (CechDepartments::canonicalCode($r['department']) ?? ($r['department'] ?: 'CECH')));
+            $deptName = CechDepartments::label($deptCode) ?? ($deptCode === 'CECH' ? 'Geral CECH' : ($r['department'] ?: $deptCode));
 
             if (!isset($departmentsMap[$deptCode])) {
                 $departmentsMap[$deptCode] = [
@@ -1763,38 +1724,15 @@ class StatisticsService
             }
         }
 
-        $departmentNames = [
-            'PS' => 'Psicologia (DPsi)',
-            'LE' => 'Letras (DL)',
-            'CS' => 'Ciências Sociais (DCS)',
-            'AC' => 'Artes e Comunicação (DAC)',
-            'IFD' => 'Metodologia de Ensino (DME)',
-            'ED' => 'Educação (DEd)',
-            'TPP' => 'Teorias e Práticas Pedagógicas (DTPP)',
-            'CI' => 'Ciência da Informação (DCI)',
-            'FI' => 'Filosofia (DFIL)',
-            'SO' => 'Sociologia (DSo)',
-            'CA' => 'Ciências Ambientais (DCAm)',
-        ];
-
-        $cleanDeptName = function(?string $dept, ?string $code) use ($departmentNames): string {
-            if ($code && isset($departmentNames[$code])) {
-                return $departmentNames[$code];
+        // Rótulo do departamento pelo cadastro oficial; fora dele, o nome gravado
+        $cleanDeptName = static function (?string $dept, ?string $code): string {
+            $canonical = CechDepartments::canonicalCode($code) ?? CechDepartments::canonicalCode($dept);
+            if ($canonical !== null) {
+                return (string)CechDepartments::label($canonical);
             }
-            $d = $dept ?? '';
-            return match(true) {
-                str_contains($d, 'Letras') => 'Letras (DL)',
-                str_contains($d, 'Ciências Sociais') => 'Ciências Sociais (DCS)',
-                str_contains($d, '(FI)') || str_contains($d, 'Filosofia') => 'Filosofia (DFIL)',
-                str_contains($d, '(PS)') || str_contains($d, 'Psicologia') => 'Psicologia (DPsi)',
-                str_contains($d, '(CI)') || str_contains($d, 'Informação') => 'Ciência da Informação (DCI)',
-                str_contains($d, '(AC)') || str_contains($d, 'Artes') => 'Artes e Comunicação (DAC)',
-                str_contains($d, '(ED)') || str_contains($d, 'Educação') => 'Educação (DEd)',
-                str_contains($d, '(IFD)') || str_contains($d, 'Metodologia') => 'Metodologia de Ensino (DME)',
-                str_contains($d, '(TPP)') || str_contains($d, 'Teorias') => 'Teorias e Práticas Pedagógicas (DTPP)',
-                str_contains($d, '(CA)') => 'Ciências Ambientais (DCAm)',
-                default => $d ?: 'Outro Departamento'
-            };
+            $d = trim((string)$dept);
+
+            return $d !== '' ? $d : 'Outro Departamento';
         };
 
         $isEditorialOrJournal = function(string $name, ?string $role, ?string $contract): bool {

@@ -152,7 +152,7 @@
                         {% for rowNode in fig13MatrixPayload.nodes %}
                             <tr class="matrix-row hover:bg-purple-50/50 dark:hover:bg-purple-950/30 transition" data-node-id="{{ rowNode.id }}" data-name="{{ rowNode.name|lower }}">
                                 <th scope="row" class="sticky left-0 z-10 bg-slate-100/95 dark:bg-slate-800/95 p-2 font-bold text-slate-900 dark:text-white text-left border-r border-slate-300 dark:border-slate-700 whitespace-nowrap min-w-[180px] max-w-[180px] truncate shadow-xs">
-                                    <a href="{{ path('app_pub_professor_show', {slugOrId: rowNode.slug}) }}" class="hover:text-purple-600 dark:hover:text-purple-400 transition flex items-center gap-1.5" title="{{ rowNode.name }} ({{ rowNode.dept ?: 'CECH' }})">
+                                    <a href="{{ path('app_pub_professor_show', {slugOrId: rowNode.slug}) }}" class="hover:text-purple-600 dark:hover:text-purple-400 transition flex items-center gap-1.5" title="{{ rowNode.name }} ({{ rowNode.dept ? rowNode.dept|dept_sigla : 'CECH' }})">
                                         <span class="inline-block w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0"></span>
                                         <span class="truncate">{{ rowNode.name }}</span>
                                     </a>

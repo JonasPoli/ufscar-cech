@@ -310,7 +310,7 @@ class AdminCurriculumImportTest extends WebTestCase
         $this->assertStringContainsString('localhost:8000/api/curriculum/import-html', $html, 'Os endereços locais continuam depois.');
 
         $this->assertSelectorExists('input[type=checkbox][name=force_older]');
-        $this->assertSelectorExists('select[name=department] option[value="DCI|Departamento de Ciência da Informação"]');
+        $this->assertSelectorExists('select[name=department] option[value="CI|Departamento de Ciência da Informação"]');
         $this->assertSelectorExists('input[type=checkbox][name=fetch_photo][checked]');
 
         // O href do marcador não pode ser cortado por aspas duplas soltas: o atributo vai até o fim do código
@@ -320,7 +320,9 @@ class AdminCurriculumImportTest extends WebTestCase
 
         $this->client->request('GET', '/admin/curriculum/import');
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('select[name=department] option[value="DEn|Departamento de Educação"]');
+        $this->assertSelectorExists('select[name=department] option[value="ED|Departamento de Educação"]');
+        $this->assertSelectorExists('select[name=department] option[value="IFD|Departamento Interdisciplinar de Formação Docente"]');
+        $this->assertSelectorNotExists('select[name=department] option[value^="DEn|"]');
         $this->assertSelectorExists('select[name=department] option[value=""]', 'O departamento é opcional nesta tela.');
         $this->assertSelectorExists('input[type=checkbox][name=force_older]');
     }

@@ -62,7 +62,7 @@
                                 <div class="flex min-w-0 items-center gap-2">
                                     {% if member.researcher %}
                                         <a href="{{ path('app_pub_professor_show', {'slugOrId': member.researcher.slug_or_id}) }}" class="truncate text-sm font-semibold text-sky-700 hover:text-sky-500 dark:text-sky-300 dark:hover:text-sky-200">{{ member.name }}</a>
-                                        <span class="shrink-0 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-700 ring-1 ring-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-800">Docente do CECH{% if member.researcher.department_code %} · {{ member.researcher.department_code }}{% endif %}</span>
+                                        <span class="shrink-0 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-700 ring-1 ring-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-800">Docente do CECH{% if member.researcher.department_code %} · {{ member.researcher.department_code|dept_sigla }}{% endif %}</span>
                                     {% else %}
                                         <span class="truncate text-sm text-slate-800 dark:text-slate-200">{{ member.name }}</span>
                                     {% endif %}

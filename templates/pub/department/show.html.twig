@@ -2,12 +2,12 @@
 
 {% block graph_script %}<script src="{{ asset('js/graph.js') }}" defer></script>{% endblock %}
 
-{% block title %}{{ deptName }} ({{ deptCode }}) | Departamentos CECH UFSCar{% endblock %}
-{% block meta_description %}Corpo docente, pesquisadores e produção científica vinculada ao {{ deptName }} ({{ deptCode }}) do Centro de Educação e Ciências Humanas da UFSCar.{% endblock %}
-{% block meta_keywords %}{{ deptName }}, {{ deptCode }}, CECH, UFSCar, departamento, corpo docente, pesquisadores, produção acadêmica{% endblock %}
+{% block title %}{{ deptName }} ({{ deptSigla }}) | Departamentos CECH UFSCar{% endblock %}
+{% block meta_description %}Corpo docente, pesquisadores e produção científica vinculada ao {{ deptName }} ({{ deptSigla }}) do Centro de Educação e Ciências Humanas da UFSCar.{% endblock %}
+{% block meta_keywords %}{{ deptName }}, {{ deptSigla }}, CECH, UFSCar, departamento, corpo docente, pesquisadores, produção acadêmica{% endblock %}
 
-{% block og_title %}{{ deptName }} ({{ deptCode }}) — CECH UFSCar{% endblock %}
-{% block og_description %}Docentes, pesquisas e produções do {{ deptName }} ({{ deptCode }} / CECH UFSCar).{% endblock %}
+{% block og_title %}{{ deptName }} ({{ deptSigla }}) — CECH UFSCar{% endblock %}
+{% block og_description %}Docentes, pesquisas e produções do {{ deptName }} ({{ deptSigla }} / CECH UFSCar).{% endblock %}
 
 {# ── Schema.org Structured Data (JSON-LD) for Department ── #}
 {% block schema_json_ld %}
@@ -17,7 +17,7 @@
     "@type": "EducationalOrganization",
     "@id": "{{ app.request.schemeAndHttpHost }}{{ path('app_pub_department_show', {'codeOrSlug': deptCode}) }}#department",
     "name": "{{ deptName|e('js') }}",
-    "alternateName": "{{ deptCode|e('js') }}",
+    "alternateName": "{{ deptSigla|e('js') }}",
     "parentOrganization": {
         "@type": "CollegeOrUniversity",
         "name": "Centro de Educação e Ciências Humanas — UFSCar",
@@ -48,7 +48,7 @@
         <span>/</span>
         <a href="{{ path('app_pub_department_list') }}" class="hover:text-sky-600 dark:hover:text-sky-400">Departamentos</a>
         <span>/</span>
-        <span class="text-slate-900 dark:text-white font-medium" aria-current="page">{{ deptCode }}</span>
+        <span class="text-slate-900 dark:text-white font-medium" aria-current="page">{{ deptSigla }}</span>
     </nav>
 
     <!-- Header Card -->
@@ -57,9 +57,9 @@
             <div class="space-y-1">
                 <div class="flex items-center gap-2">
                     <span class="rounded-lg bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-800 dark:bg-sky-950 dark:text-sky-300">
-                        {{ deptCode }}
+                        {{ deptSigla }}
                     </span>
-                    <span class="text-xs text-slate-400">Departamento Acadêmico</span>
+                    <span class="text-xs text-slate-400">{{ deptName starts with 'Departamento' ? 'Departamento Acadêmico' : 'Unidade Acadêmica' }}</span>
                 </div>
                 <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
                     {{ deptName }}

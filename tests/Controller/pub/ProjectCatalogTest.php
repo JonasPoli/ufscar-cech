@@ -110,6 +110,19 @@ class ProjectCatalogTest extends WebTestCase
         $this->assertSame('Nenhum projeto encontrado', trim($crawler->filter('#project-results-title')->text()));
     }
 
+    public function testDepartmentFilterJoinsEquivalentSpellings(): void
+    {
+        // Carla gravada com a sigla antiga DPsi entra no filtro por PS, e a opção aparece uma vez, pela sigla oficial
+        $this->conn->update('researchers', ['department_code' => 'DPsi'], ['id_lattes' => $this->lattes['carla']]);
+
+        $crawler = $this->client->request('GET', '/projetos?q=' . $this->t . '&departamento=PS');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(1, $crawler->filter('.project-card')->count(), 'Só o arquivo histórico, da Carla');
+        $this->assertCount(1, $crawler->filter('select[name=departamento] option[value="PS"]'));
+        $this->assertCount(0, $crawler->filter('select[name=departamento] option[value="DPsi"]'));
+        $this->assertStringContainsString('(DPSi)', $crawler->filter('select[name=departamento] option[value="PS"]')->text());
+    }
+
     public function testInvalidOrEmptyParametersRedirectToTheCanonicalUrl(): void
     {
         $this->client->request('GET', '/projetos?q=&situacao=QUALQUER&natureza=extensao&utm_source=x');

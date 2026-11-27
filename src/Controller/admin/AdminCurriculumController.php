@@ -20,6 +20,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Support\CechDepartments;
 
 #[IsGranted('ROLE_ADMIN')]
 #[Route('/admin/curriculum')]
@@ -502,7 +503,8 @@ class AdminCurriculumController extends AbstractController
         }
         $name = trim($parts[1] ?? '');
 
-        return [$code, $name !== '' ? $name : $code];
+        // Código do cadastro oficial grava o nome oficial; fora dele, o nome informado
+        return [$code, CechDepartments::name($code) ?? ($name !== '' ? $name : $code)];
     }
 
     /**

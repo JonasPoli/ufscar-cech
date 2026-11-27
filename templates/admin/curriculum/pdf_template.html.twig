@@ -72,7 +72,7 @@
         <h1 class="title">{{ researcher.fullName }}</h1>
         <p class="subtitle">
             {{ researcher.department ?: 'Centro de Educação e Ciências Humanas — UFSCar' }}
-            {% if researcher.departmentCode %}({{ researcher.departmentCode }}){% endif %}
+            {% if researcher.departmentCode %}({{ researcher.departmentCode|dept_sigla }}){% endif %}
         </p>
         <p class="subtitle" style="margin-top: 3px;">
             ID Lattes: {{ researcher.idLattes }}

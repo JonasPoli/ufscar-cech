@@ -50,7 +50,7 @@
                             <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/70 dark:bg-slate-900/50 border border-slate-200/40 dark:border-slate-800/80 hover:bg-white dark:hover:bg-slate-800 transition">
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span class="w-3 h-3 rounded-sm flex-shrink-0 shadow-xs" style="background-color: {{ color }};"></span>
-                                    <span class="font-mono font-bold text-slate-900 dark:text-white text-xs w-9 flex-shrink-0">{{ d.deptCode }}</span>
+                                    <span class="font-mono font-bold text-slate-900 dark:text-white text-xs w-9 flex-shrink-0">{{ d.deptCode|dept_sigla }}</span>
                                     <span class="text-slate-600 dark:text-slate-300 truncate text-[11px]" title="{{ d.deptName }}">{{ d.deptName }}</span>
                                 </div>
                                 <span class="font-mono font-bold text-slate-800 dark:text-slate-200 text-xs ml-1 flex-shrink-0">{{ d.total }}</span>
@@ -560,7 +560,7 @@
         createSafeChart('chartFig1', {
             type: 'bar',
             data: {
-                labels: fig1Data.map(d => d.deptCode),
+                labels: fig1Data.map(d => d.deptSigla || d.deptCode),
                 datasets: [{
                     label: 'Docentes',
                     data: fig1Data.map(d => parseInt(d.total)),
@@ -578,7 +578,7 @@
                         callbacks: {
                             title: (items) => {
                                 const item = fig1Data[items[0].dataIndex];
-                                return item.deptName ? `${item.deptName} (${item.deptCode})` : items[0].label;
+                                return item.deptName ? `${item.deptName} (${item.deptSigla || item.deptCode})` : items[0].label;
                             },
                             label: (item) => `${item.raw} docentes vinculados`
                         }
@@ -1224,15 +1224,11 @@
             const initialTotalExits = {{ fig17Exits.summary.totalExits|default(0) }};
 
             const colorsMap = {
-                'Letras (DL)': '#0284c7',
-                'Educação (DEn)': '#6366f1',
-                'Ciências Sociais (DCSo)': '#10b981',
-                'Filosofia (DFil)': '#f59e0b',
-                'Psicologia (DPsi)': '#ec4899',
-                'Ciência da Informação (DCI)': '#8b5cf6',
-                'Educação Física (DFis)': '#14b8a6',
-                'Metodologia de Ensino (DME)': '#f97316',
-                'Geografia (DGeo)': '#06b6d4',
+                {# Uma cor por departamento do cadastro oficial, com a chave no rótulo da Fig. 17 #}
+                {%- set deptLabelColors = {AC: '#a855f7', CA: '#06b6d4', CI: '#8b5cf6', CS: '#10b981', ED: '#6366f1', FI: '#f59e0b', IFD: '#f97316', LE: '#0284c7', PS: '#ec4899', SO: '#84cc16', TPP: '#14b8a6'} %}
+                {% for d in cech_departments() %}
+                {{ (d.code|dept_label)|json_encode|raw }}: '{{ deptLabelColors[d.code]|default('#64748b') }}',
+                {% endfor %}
                 'CECH': '#3b82f6',
 
                 'Estadual Paulista': '#0ea5e9',

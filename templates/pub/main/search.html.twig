@@ -64,7 +64,7 @@
                     <select id="f-departamento" name="departamento" class="{{ inputClass }}">
                         <option value="">Todos os departamentos</option>
                         {% for d in allDepartments %}
-                            <option value="{{ d.code }}" {% if filter.department == d.code or filter.department == d.name %}selected{% endif %}>{{ d.name }} ({{ d.code }})</option>
+                            <option value="{{ d.code }}" {% if filter.department == d.code or filter.department == d.name %}selected{% endif %}>{{ d.name }} ({{ d.code|dept_sigla }})</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -329,7 +329,7 @@
                             <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">
                                 Orientador(a):
                                 <a href="{{ path('app_pub_professor_show', {'slugOrId': o.researcher.slug ?: o.researcher.idLattes}) }}" class="font-semibold underline hover:text-sky-700 dark:hover:text-sky-400">{{ o.researcher.fullName }}</a>
-                                {% if o.researcher.departmentCode %}({{ o.researcher.departmentCode }}){% endif %}
+                                {% if o.researcher.departmentCode %}({{ o.researcher.departmentCode|dept_sigla }}){% endif %}
                                 {% if o.handleUrl %}
                                     · <a href="{{ o.handleUrl }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-700 hover:underline dark:text-teal-400">Repositório Institucional (TeD-UFSCar)<span class="sr-only"> (abre em nova aba)</span></a>
                                 {% endif %}

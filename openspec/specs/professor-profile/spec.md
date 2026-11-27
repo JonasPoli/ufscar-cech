@@ -21,7 +21,7 @@ O sistema SHALL servir o perfil em `GET /professor/{slugOrId}`, localizando o do
 - **THEN** o sistema responde 301 para `/professor/maria-silva`
 
 ### Requirement: Cabeçalho de identificação
-O sistema SHALL mostrar no topo do perfil a foto (ou as iniciais do nome, quando não há foto ou ela falha ao carregar), o nome completo, o código do departamento, os nomes em citação (as variantes do tesauro de autores e, sem elas, os nomes em citação do Lattes), o departamento, a data da última atualização do Lattes, os idiomas, o resumo do Currículo Lattes e os links para o Currículo Lattes, o ORCID e o e-mail quando existirem.
+O sistema SHALL mostrar no topo do perfil a foto (ou as iniciais do nome, quando não há foto ou ela falha ao carregar), o nome completo, a sigla oficial do departamento (`cech-departments`), os nomes em citação (as variantes do tesauro de autores e, sem elas, os nomes em citação do Lattes), o nome oficial do departamento, a data da última atualização do Lattes, os idiomas, o resumo do Currículo Lattes e os links para o Currículo Lattes, o ORCID e o e-mail quando existirem.
 
 #### Scenario: Docente sem foto
 - **WHEN** o docente não tem foto cadastrada
@@ -31,16 +31,20 @@ O sistema SHALL mostrar no topo do perfil a foto (ou as iniciais do nome, quando
 - **WHEN** o docente tem ORCID cadastrado
 - **THEN** o cabeçalho mostra o link "ORCID" para o registro dele, aberto em nova aba
 
+#### Scenario: Docente de Psicologia
+- **WHEN** o docente está gravado com o código `PS`
+- **THEN** o cabeçalho mostra a sigla `DPSi` e "Departamento de Psicologia", e o link do departamento leva a `/departamento/PS`
+
 ### Requirement: Vínculo e período no CECH
-O sistema SHALL mostrar se o vínculo do docente com o CECH está vigente ("Vínculo vigente") ou encerrado ("Vínculo encerrado") e, quando houver anos, o período precedido do código do departamento (ou "CECH"): "{admissão}–hoje" para vínculo vigente; "{admissão}–{saída}", "até {saída}" ou "desde {admissão}" para vínculo encerrado, conforme os anos conhecidos.
+O sistema SHALL mostrar se o vínculo do docente com o CECH está vigente ("Vínculo vigente") ou encerrado ("Vínculo encerrado") e, quando houver anos, o período precedido da sigla oficial do departamento (ou "CECH"): "{admissão}–hoje" para vínculo vigente; "{admissão}–{saída}", "até {saída}" ou "desde {admissão}" para vínculo encerrado, conforme os anos conhecidos.
 
 #### Scenario: Vínculo vigente
 - **WHEN** o docente está ativo e foi admitido em 2008
-- **THEN** o cabeçalho mostra "Vínculo vigente · {departamento} 2008–hoje"
+- **THEN** o cabeçalho mostra "Vínculo vigente · {sigla do departamento} 2008–hoje"
 
 #### Scenario: Vínculo encerrado com os dois anos
 - **WHEN** o docente não está ativo, foi admitido em 1995 e saiu em 2020
-- **THEN** o cabeçalho mostra "Vínculo encerrado · {departamento} 1995–2020"
+- **THEN** o cabeçalho mostra "Vínculo encerrado · {sigla do departamento} 1995–2020"
 
 ### Requirement: Assuntos em destaque e coautoria no Centro
 O sistema SHALL mostrar até seis assuntos em destaque do docente, tirados do índice temático (termos de palavras-chave presentes na produção de pelo menos dois docentes, ordenados pelas ocorrências do docente), cada um com link para a página do assunto em `/explorar/assunto/{slug}`. O sistema SHALL mostrar também quantos coautores distintos o docente tem entre os docentes do CECH, quantas publicações compartilha com eles e o ano da publicação mais recente.

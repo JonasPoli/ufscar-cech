@@ -106,6 +106,7 @@ class ResearchPagesTest extends WebTestCase
         $this->assertSame(1, $graph['totalPairs']);
         $this->assertSame(2, $graph['edges'][0]['weight']);
         $this->assertCount(2, $graph['nodes']);
+        $this->assertSame([$dept => $dept], $graph['departmentSiglas'], 'Fora do cadastro, a sigla é o próprio código');
 
         $this->client->request('GET', '/api/v1/grafo/par?a=' . $this->ana . '&b=' . $this->bruno . '&departamento=' . $dept);
         $pair = json_decode((string)$this->client->getResponse()->getContent(), true);
@@ -178,6 +179,60 @@ class ResearchPagesTest extends WebTestCase
         $this->assertStringContainsString("Carla Sociais {$this->t}", $crawler->filter('main')->text());
         $this->assertStringContainsString("Davi Sociais {$this->t}", $crawler->filter('main')->text());
         $this->assertGreaterThan(0, $cs + $dcso);
+    }
+
+    public function testDepartmentPageUsesOfficialNameAndSigla(): void
+    {
+        // A sigla oficial na URL abre o departamento do código gravado, com nome e sigla do cadastro
+        $this->insertResearcher("Iris Formação {$this->t}", 'IFD');
+        $this->insertResearcher("Ivo Formação {$this->t}", 'DME');
+
+        $crawler = $this->client->request('GET', '/departamento/DIFD');
+        $this->assertResponseIsSuccessful();
+        $main = $crawler->filter('main')->text();
+        $this->assertStringContainsString("Iris Formação {$this->t}", $main);
+        $this->assertStringContainsString("Ivo Formação {$this->t}", $main);
+        $this->assertStringContainsString('DIFD', $main);
+        $this->assertStringContainsString('Departamento Interdisciplinar de Formação Docente', $main);
+        $this->assertStringNotContainsString('Metodologia de Ensino', $main);
+        $this->assertStringContainsString('Departamento Interdisciplinar de Formação Docente (DIFD)', $crawler->filter('title')->text());
+
+        $this->insertResearcher("Caio Aplicação {$this->t}", 'CA');
+        $crawler = $this->client->request('GET', '/departamento/CA');
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('Colégio de Aplicação da UFSCar', $crawler->filter('main')->text());
+        $this->assertStringNotContainsString('Ciências Ambientais', $crawler->filter('main')->text());
+
+        $this->client->request('GET', '/departamento/XYZ' . $this->t);
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testDepartmentListAndProfileShowOfficialSigla(): void
+    {
+        $this->insertResearcher("Paula Psico {$this->t}", 'PS');
+        $this->insertResearcher("Davi Sociais {$this->t}", 'DCSo');
+
+        $crawler = $this->client->request('GET', '/departamentos');
+        $this->assertResponseIsSuccessful();
+        $card = $crawler->filter('a[href$="/departamento/CS"]');
+        $this->assertCount(1, $card, 'CS e DCSo formam um cartão só, que leva a /departamento/CS');
+        $this->assertStringContainsString('DCSo', $card->text());
+        $this->assertStringContainsString('Departamento de Ciências Sociais', $card->text());
+        $psCard = $crawler->filter('a[href$="/departamento/PS"]');
+        $this->assertStringContainsString('DPSi', $psCard->text());
+
+        $slug = $this->conn->fetchOne('SELECT slug FROM researchers WHERE full_name = ?', ["Paula Psico {$this->t}"]);
+        $crawler = $this->client->request('GET', '/professor/' . $slug);
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('DPSi', $crawler->filter('main')->text());
+        $this->assertStringContainsString('Departamento de Psicologia', $crawler->filter('main')->text());
+        $this->assertCount(1, $crawler->filter('a[href$="/departamento/PS"]')->first());
+
+        $this->client->request('GET', '/api/v1/docentes/' . $slug);
+        $data = json_decode((string)$this->client->getResponse()->getContent(), true);
+        $this->assertSame('PS', $data['departmentCode']);
+        $this->assertSame('DPSi', $data['departmentSigla']);
+        $this->assertSame('Departamento de Psicologia', $data['department']);
     }
 
     public function testApiResearcherAndCatalog(): void

@@ -139,7 +139,7 @@
                                 {% for row in m.values %}
                                     {% set rowIndex = loop.index0 %}
                                     <tr>
-                                        <th scope="row" class="pr-2 text-left font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap" title="{{ m.names[rowIndex] }}">{{ key == 'majorAreas' ? m.names[rowIndex] : m.labels[rowIndex] }}</th>
+                                        <th scope="row" class="pr-2 text-left font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap" title="{{ m.names[rowIndex] }}">{{ key == 'majorAreas' ? m.names[rowIndex] : (m.short[rowIndex] ?? m.labels[rowIndex]) }}</th>
                                         {% for value in row %}
                                             {% set ratio = value / maxCell %}
                                             <td class="h-8 min-w-[2.25rem] rounded text-center font-semibold {{ ratio > 0.5 ? 'text-white' : 'text-slate-800 dark:text-slate-100' }}"

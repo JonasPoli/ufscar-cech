@@ -100,7 +100,7 @@ class PublicRoutesTest extends WebTestCase
         $this->assertStringNotContainsString('(PS) (PS)', $content);
         $this->assertStringNotContainsString('(CA) (CA)', $content);
         if ($researcher) {
-            $this->assertStringContainsString('Departamento de Artes e Comunicação (AC)', $content);
+            $this->assertStringContainsString('Departamento de Artes e Comunicação (DAC)', $content);
         }
     }
 

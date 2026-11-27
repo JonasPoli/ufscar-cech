@@ -93,7 +93,7 @@
                 {% for dept in topDepartments %}
                     <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 text-xs">
                         <div class="font-semibold text-slate-800 dark:text-slate-200">
-                            {{ dept.department }} <span class="text-sky-600 dark:text-sky-400">({{ dept.departmentCode }})</span>
+                            {{ dept.department }} <span class="text-sky-600 dark:text-sky-400">({{ dept.departmentCode|dept_sigla }})</span>
                         </div>
                         <div class="text-slate-500 dark:text-slate-400 font-medium">
                             {{ dept.totalFaculty }} docentes • {{ dept.totalProductions|number_format(0, ',', '.') }} produções

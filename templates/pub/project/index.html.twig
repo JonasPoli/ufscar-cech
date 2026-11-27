@@ -48,7 +48,7 @@
                 <select id="project-department" name="departamento" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-cech-teal focus:outline-none focus:ring-4 focus:ring-cech-teal/15 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                     <option value="">Todos os departamentos</option>
                     {% for dept in departments %}
-                        <option value="{{ dept.code }}"{% if filter.department == dept.code %} selected{% endif %}>{{ dept.name }} ({{ dept.code }})</option>
+                        <option value="{{ dept.code }}"{% if filter.department == dept.code %} selected{% endif %}>{{ dept.name }} ({{ dept.code|dept_sigla }})</option>
                     {% endfor %}
                 </select>
             </div>
@@ -165,7 +165,7 @@
                                             {{ rs.avatar(person, 'h-7 w-7 text-[10px]', person.is_responsible) }}
                                             <span class="truncate">{{ person.name }}</span>
                                             {% if person.is_responsible %}<sl-icon name="star-fill" class="text-[10px] text-amber-500" aria-label="Responsável"></sl-icon>{% endif %}
-                                            {% if person.department_code %}<span class="text-[10px] font-bold text-slate-400">{{ person.department_code }}</span>{% endif %}
+                                            {% if person.department_code %}<span class="text-[10px] font-bold text-slate-400">{{ person.department_code|dept_sigla }}</span>{% endif %}
                                         </a></li>
                                     {% endfor %}
                                     {% if people|length > 4 %}

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Research;
 
 use App\Support\LattesText;
-use App\Repository\ResearcherRepository;
+use App\Support\CechDepartments;
 
 /**
  * Dados de exibição de um docente nas listas da pesquisa pública (busca, rede, assuntos, API), a partir de uma linha
@@ -20,11 +20,11 @@ final class ResearcherCard
      */
     public static function fromRow(array $row): array
     {
-        $code = trim((string)($row['department_code'] ?? ''));
-        if ($code === 'DCSo') {
-            $code = 'CS';
-        }
-        $department = ResearcherRepository::DEPARTMENT_MAP[$code] ?? trim((string)($row['department'] ?? ''));
+        $rawCode = trim((string)($row['department_code'] ?? ''));
+        $rawName = trim((string)($row['department'] ?? ''));
+        // Grafias equivalentes viram o código do cadastro; sem código, vale o nome gravado (se for do cadastro)
+        $code = CechDepartments::canonicalCode($rawCode) ?? ($rawCode !== '' ? $rawCode : (CechDepartments::canonicalCode($rawName) ?? ''));
+        $department = CechDepartments::name($code) ?? $rawName;
         $slug = trim((string)($row['slug'] ?? ''));
         $name = trim((string)LattesText::display((string)($row['full_name'] ?? '')));
         $active = (int)($row['status'] ?? 1) === 1;
@@ -35,6 +35,7 @@ final class ResearcherCard
             'slug' => $slug !== '' ? $slug : (string)($row['id_lattes'] ?? $row['id']),
             'initials' => self::initials($name),
             'departmentCode' => $code,
+            'departmentSigla' => $code !== '' ? CechDepartments::sigla($code) : '',
             'department' => $department,
             'photoUrl' => $row['photo_url'] ?? null,
             'affiliation' => $active ? 'vigente' : 'encerrado',

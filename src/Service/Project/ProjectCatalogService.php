@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Project;
 
 use App\Service\Thesaurus\StringNormalizer;
+use App\Support\CechDepartments;
 use App\Support\LattesText;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -123,7 +124,15 @@ class ProjectCatalogService
            GROUP BY department_code ORDER BY MAX(department), department_code"
         );
 
-        return array_map(static fn (array $r): array => ['code' => (string)$r['code'], 'name' => (string)($r['name'] ?: $r['code'])], $rows);
+        // Grafias equivalentes do mesmo departamento viram uma opção só, com o código e o nome do cadastro oficial
+        $options = [];
+        foreach ($rows as $r) {
+            $code = CechDepartments::canonicalCode((string)$r['code']) ?? (string)$r['code'];
+            $options[$code] ??= ['code' => $code, 'name' => CechDepartments::name($code) ?? (string)($r['name'] ?: $r['code'])];
+        }
+        usort($options, static fn (array $a, array $b): int => [$a['name'], $a['code']] <=> [$b['name'], $b['code']]);
+
+        return $options;
     }
 
     /**
@@ -178,16 +187,22 @@ class ProjectCatalogService
         $params = [];
 
         if ($filter->department !== null) {
+            // Todas as grafias gravadas do mesmo departamento (CS e DCSo, por exemplo), pelo cadastro oficial
+            $placeholders = [];
+            foreach (CechDepartments::filterValues($filter->department) as $i => $value) {
+                $placeholders[] = ':dept' . $i;
+                $params['dept' . $i] = $value;
+            }
+            $in = implode(', ', $placeholders);
             $with .= ', dept AS (
-                SELECT ' . self::GROUP_KEY . ' AS gk FROM research_projects rp JOIN researchers r ON r.id = rp.researcher_id WHERE r.department_code = :dept
+                SELECT ' . self::GROUP_KEY . ' AS gk FROM research_projects rp JOIN researchers r ON r.id = rp.researcher_id WHERE r.department_code IN (' . $in . ')
                 UNION
                 SELECT ' . self::GROUP_KEY . ' FROM research_project_members m
                   JOIN research_projects rp ON rp.id = m.research_project_id
                   JOIN researchers r ON r.id = m.matched_researcher_id
-                 WHERE r.department_code = :dept
+                 WHERE r.department_code IN (' . $in . ')
             )';
             $from .= ' JOIN dept d ON d.gk = g.gk';
-            $params['dept'] = $filter->department;
         }
         if ($filter->q !== '') {
             $where .= ' AND g.name LIKE :q';

@@ -5,6 +5,7 @@ namespace App\Service\Import;
 use App\Entity\Researcher;
 use App\Entity\ProductionItem;
 use App\Service\Thesaurus\StringNormalizer;
+use App\Support\CechDepartments;
 use Doctrine\ORM\EntityManagerInterface;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -52,42 +53,6 @@ class ExcelCechImporterService
         $header = array_shift($rows);
         $count = 0;
 
-        $departmentNames = [
-            'AC' => 'Departamento de Artes e Comunicação',
-            'DAC' => 'Departamento de Artes e Comunicação',
-            'CA' => 'Departamento de Ciências Ambientais',
-            'DCA' => 'Departamento de Ciências Ambientais',
-            'DCAm' => 'Departamento de Ciências Ambientais',
-            'CI' => 'Departamento de Ciência da Informação',
-            'DCI' => 'Departamento de Ciência da Informação',
-            'CS' => 'Departamento de Ciências Sociais',
-            'DCSo' => 'Departamento de Ciências Sociais',
-            'DCS' => 'Departamento de Ciências Sociais',
-            'ED' => 'Departamento de Educação',
-            'DEd' => 'Departamento de Educação',
-            'DEC' => 'Departamento de Educação e Comunicação',
-            'FI' => 'Departamento de Filosofia',
-            'FIL' => 'Departamento de Filosofia',
-            'DFil' => 'Departamento de Filosofia',
-            'IFD' => 'Departamento de Metodologia de Ensino / Formação Docente',
-            'DME' => 'Departamento de Metodologia de Ensino',
-            'DMTE' => 'Departamento de Metodologia e Teoria da Educação',
-            'DTE' => 'Departamento de Teoria e Prática da Educação',
-            'LE' => 'Departamento de Letras',
-            'DL' => 'Departamento de Letras',
-            'PS' => 'Departamento de Psicologia',
-            'DPsi' => 'Departamento de Psicologia',
-            'SO' => 'Departamento de Sociologia',
-            'DSo' => 'Departamento de Sociologia',
-            'TPP' => 'Departamento de Teoria e Prática Pedagógica',
-            'DTPP' => 'Departamento de Teoria e Prática Pedagógica',
-            'DEF' => 'Departamento de Educação Física',
-            'DAD' => 'Departamento de Administração',
-            'DART' => 'Departamento de Artes',
-            'DMUS' => 'Departamento de Música',
-            'GEO' => 'Departamento de Geografia',
-            'HIS' => 'Departamento de História',
-        ];
 
         foreach ($rows as $row) {
             $idLattes = trim((string)($row['A'] ?? ''));
@@ -112,7 +77,8 @@ class ExcelCechImporterService
 
             if ($departmentCode !== '') {
                 $researcher->setDepartmentCode($departmentCode);
-                $researcher->setDepartment($departmentNames[$departmentCode] ?? "Departamento ({$departmentCode})");
+                // Nome oficial do cadastro (CechDepartments); código fora dele fica "Departamento (X)"
+                $researcher->setDepartment(CechDepartments::name($departmentCode) ?? "Departamento ({$departmentCode})");
             }
 
             if ($orcid !== '' && !$researcher->getOrcid()) {

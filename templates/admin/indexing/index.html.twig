@@ -127,7 +127,7 @@
                     <option value="all">Todos os Departamentos</option>
                     {% for d in departments %}
                         <option value="{{ d.code }}" {% if selectedDept == d.code %}selected{% endif %}>
-                            {{ d.code }} - {{ d.name }} ({{ d.facultyCount }})
+                            {{ d.code|dept_sigla }} - {{ d.name }} ({{ d.facultyCount }})
                         </option>
                     {% endfor %}
                 </select>

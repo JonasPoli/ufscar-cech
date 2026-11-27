@@ -4,6 +4,7 @@ namespace App\Controller\pub;
 
 use App\Repository\ProductionItemRepository;
 use App\Repository\ResearcherRepository;
+use App\Support\CechDepartments;
 use App\Service\Research\CoauthorshipGraphService;
 use App\Service\Research\ResearchFilter;
 use App\Service\Research\ResearchMetricsService;
@@ -47,8 +48,10 @@ class DepartmentController extends AbstractController
             throw $this->createNotFoundException('Departamento não encontrado.');
         }
 
-        $deptName = $researchers[0]->getDepartment() ?: $codeOrSlug;
-        $deptCode = isset(ResearcherRepository::DEPARTMENT_MAP[$codeOrSlug]) ? $codeOrSlug : ($researchers[0]->getDepartmentCode() ?: $codeOrSlug);
+        // Código, nome e sigla vêm do cadastro oficial (/departamento/DIFD abre IFD); fora dele, os gravados no primeiro docente
+        $deptCode = CechDepartments::canonicalCode($codeOrSlug) ?? ($researchers[0]->getDepartmentCode() ?: $codeOrSlug);
+        $deptName = CechDepartments::name($deptCode) ?? ($researchers[0]->getDepartment() ?: $codeOrSlug);
+        $deptSigla = CechDepartments::sigla($deptCode);
 
         $totalProductions = $this->productionRepo->countByDepartmentValues($equivalents);
 
@@ -61,6 +64,7 @@ class DepartmentController extends AbstractController
         return $this->render('pub/department/show.html.twig', [
             'deptName' => $deptName,
             'deptCode' => $deptCode,
+            'deptSigla' => $deptSigla,
             'researchers' => $researchers,
             'totalProductions' => $totalProductions,
             'productionCounts' => $productionCounts,

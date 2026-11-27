@@ -25,7 +25,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-3">
                         <span class="rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 px-3 py-1 text-xs font-extrabold text-white shadow-sm">
-                            {{ dept.departmentCode }}
+                            {{ dept.departmentCode|dept_sigla }}
                         </span>
                         <span class="text-xs text-slate-400 font-medium">{{ dept.totalFaculty }} docentes</span>
                     </div>

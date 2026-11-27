@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\ProductionItem;
 use App\Entity\Researcher;
+use App\Support\CechDepartments;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -15,73 +16,18 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class ResearcherRepository extends ServiceEntityRepository
 {
-    public const DEPARTMENT_MAP = [
-        'AC' => 'Departamento de Artes e Comunicação',
-        'DAC' => 'Departamento de Artes e Comunicação',
-        'CA' => 'Departamento de Ciências Ambientais',
-        'DCA' => 'Departamento de Ciências Ambientais',
-        'DCAm' => 'Departamento de Ciências Ambientais',
-        'CI' => 'Departamento de Ciência da Informação',
-        'DCI' => 'Departamento de Ciência da Informação',
-        'CS' => 'Departamento de Ciências Sociais',
-        'DCSo' => 'Departamento de Ciências Sociais',
-        'DCS' => 'Departamento de Ciências Sociais',
-        'ED' => 'Departamento de Educação',
-        'DEd' => 'Departamento de Educação',
-        'DEC' => 'Departamento de Educação e Comunicação',
-        'FI' => 'Departamento de Filosofia',
-        'FIL' => 'Departamento de Filosofia',
-        'DFil' => 'Departamento de Filosofia',
-        'IFD' => 'Departamento de Metodologia de Ensino / Formação Docente',
-        'DME' => 'Departamento de Metodologia de Ensino',
-        'DMTE' => 'Departamento de Metodologia e Teoria da Educação',
-        'DTE' => 'Departamento de Teoria e Prática da Educação',
-        'LE' => 'Departamento de Letras',
-        'DL' => 'Departamento de Letras',
-        'PS' => 'Departamento de Psicologia',
-        'DPsi' => 'Departamento de Psicologia',
-        'SO' => 'Departamento de Sociologia',
-        'DSo' => 'Departamento de Sociologia',
-        'TPP' => 'Departamento de Teoria e Prática Pedagógica',
-        'DTPP' => 'Departamento de Teoria e Prática Pedagógica',
-        'DEF' => 'Departamento de Educação Física',
-        'DAD' => 'Departamento de Administração',
-        'DART' => 'Departamento de Artes',
-        'DMUS' => 'Departamento de Música',
-        'GEO' => 'Departamento de Geografia',
-        'HIS' => 'Departamento de História',
-    ];
-
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Researcher::class);
     }
 
     /**
-     * Resolves aliases for a given department code or name to match all variations.
+     * Todas as grafias gravadas que valem pelo departamento informado (código, sigla, siglas antigas e nomes), pelo
+     * cadastro oficial ({@see CechDepartments}); fora do cadastro, só o próprio valor.
      */
     public static function getDepartmentFilterValues(string $department): array
     {
-        $map = [
-            'CS' => ['CS', 'DCSo', 'DCS', 'Departamento de Ciências Sociais'],
-            'DCSo' => ['CS', 'DCSo', 'DCS', 'Departamento de Ciências Sociais'],
-            'Departamento de Ciências Sociais' => ['CS', 'DCSo', 'DCS', 'Departamento de Ciências Sociais'],
-            'AC' => ['AC', 'DAC', 'Departamento de Artes e Comunicação'],
-            'DAC' => ['AC', 'DAC', 'Departamento de Artes e Comunicação'],
-            'Departamento de Artes e Comunicação' => ['AC', 'DAC', 'Departamento de Artes e Comunicação'],
-            'CA' => ['CA', 'DCA', 'DCAm', 'Departamento de Ciências Ambientais'],
-            'CI' => ['CI', 'DCI', 'Departamento de Ciência da Informação'],
-            'ED' => ['ED', 'DEd', 'DEC', 'Departamento de Educação'],
-            'FI' => ['FI', 'FIL', 'DFil', 'Departamento de Filosofia'],
-            'FIL' => ['FI', 'FIL', 'DFil', 'Departamento de Filosofia'],
-            'IFD' => ['IFD', 'DME', 'DMTE', 'Departamento de Metodologia de Ensino / Formação Docente', 'Departamento de Metodologia de Ensino'],
-            'LE' => ['LE', 'DL', 'Departamento de Letras'],
-            'PS' => ['PS', 'DPsi', 'Departamento de Psicologia'],
-            'SO' => ['SO', 'DSo', 'Departamento de Sociologia'],
-            'TPP' => ['TPP', 'DTPP', 'DTE', 'Departamento de Teoria e Prática Pedagógica'],
-        ];
-
-        return $map[$department] ?? [$department];
+        return CechDepartments::filterValues($department);
     }
 
     /**
@@ -203,18 +149,13 @@ class ResearcherRepository extends ServiceEntityRepository
         $aggregated = [];
         foreach ($rows as $r) {
             $code = trim((string)($r['departmentCode'] ?? ''));
-            if ($code === 'DCSo') {
-                $code = 'CS';
-            }
+            $code = CechDepartments::canonicalCode($code) ?? $code;
             if ($code === '') {
                 $code = 'Outros';
             }
 
             $rawName = trim((string)($r['department'] ?? ''));
-            $cleanName = self::DEPARTMENT_MAP[$code] ?? $rawName;
-            if (preg_match('/^Departamento \(([A-Za-z]+)\)$/', $cleanName, $m)) {
-                $cleanName = self::DEPARTMENT_MAP[$m[1]] ?? $cleanName;
-            }
+            $cleanName = CechDepartments::name($code) ?? $rawName;
 
             if (!isset($aggregated[$code])) {
                 $aggregated[$code] = [
@@ -316,18 +257,13 @@ class ResearcherRepository extends ServiceEntityRepository
         $aggregated = [];
         foreach ($rows as $r) {
             $code = trim((string)($r['code'] ?? ''));
-            if ($code === 'DCSo') {
-                $code = 'CS';
-            }
+            $code = CechDepartments::canonicalCode($code) ?? $code;
             if ($code === '') {
                 $code = 'Outros';
             }
 
             $rawName = trim((string)($r['name'] ?? ''));
-            $cleanName = self::DEPARTMENT_MAP[$code] ?? $rawName;
-            if (preg_match('/^Departamento \(([A-Za-z]+)\)$/', $cleanName, $m)) {
-                $cleanName = self::DEPARTMENT_MAP[$m[1]] ?? $cleanName;
-            }
+            $cleanName = CechDepartments::name($code) ?? $rawName;
 
             if (!isset($aggregated[$code])) {
                 $aggregated[$code] = [

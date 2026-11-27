@@ -122,6 +122,20 @@ class ImportExcelCechCommandTest extends KernelTestCase
         $this->assertNull($this->conn->fetchOne('SELECT qualis FROM production_items WHERE id = ?', [$articleId]), 'O Qualis vem de qualis_journals, não da planilha');
     }
 
+    public function testTheSpreadsheetWritesTheOfficialDepartmentName(): void
+    {
+        // A sigla antiga continua gravada como veio; o nome é o oficial do cadastro
+        $lattes = '9966' . str_pad((string)random_int(0, 999999999999), 12, '0', STR_PAD_LEFT);
+        $this->lattesIds[] = $lattes;
+        $path = $this->spreadsheet($lattes, "Docente Excel Teorias {$this->uniq}", 'DTPP');
+
+        $tester = $this->tester();
+        $this->assertSame(Command::SUCCESS, $tester->execute(['--info-file' => $path]), $tester->getDisplay());
+
+        $row = $this->conn->fetchAssociative('SELECT department, department_code FROM researchers WHERE id_lattes = ?', [$lattes]);
+        $this->assertSame(['Departamento de Teorias e Práticas Pedagógicas', 'DTPP'], [$row['department'], $row['department_code']]);
+    }
+
     public function testTheCommandNoLongerImportsQualisAndSaysItOnlyComplementsDepartments(): void
     {
         $command = (new Application(self::$kernel))->find('app:import:excel');

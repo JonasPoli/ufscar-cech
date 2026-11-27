@@ -1,12 +1,8 @@
 {#
-    Departamentos do CECH no formato "CODIGO|Nome", o mesmo que /admin/curriculum/new e /admin/curriculum/import enviam no
-    campo `department` (o controller separa o código do nome pelo "|").
+    Departamentos do CECH pelo cadastro oficial (CechDepartments), no formato "CODIGO|Nome" que /admin/curriculum/new e
+    /admin/curriculum/import enviam no campo `department` (o controller separa o código do nome pelo "|"). O código é o
+    da planilha do CECH, o mesmo das URLs e filtros; o rótulo mostra a sigla oficial.
 #}
-<option value="DCI|Departamento de Ciência da Informação">DCI - Departamento de Ciência da Informação</option>
-<option value="DEn|Departamento de Educação">DEn - Departamento de Educação</option>
-<option value="DFil|Departamento de Filosofia">DFil - Departamento de Filosofia</option>
-<option value="DCSo|Departamento de Ciências Sociais">DCSo - Departamento de Ciências Sociais</option>
-<option value="DPsi|Departamento de Psicologia">DPsi - Departamento de Psicologia</option>
-<option value="DL|Departamento de Letras">DL - Departamento de Letras</option>
-<option value="DFis|Departamento de Educação Física e Motricidade Humana">DFis - Depto. de Educação Física e Motricidade Humana</option>
-<option value="DGeo|Departamento de Metodologia de Ensino">DGeo / DMTE - Depto. de Metodologia de Ensino</option>
+{% for d in cech_departments() %}
+<option value="{{ d.code }}|{{ d.name }}">{{ d.sigla }} - {{ d.name }}</option>
+{% endfor %}

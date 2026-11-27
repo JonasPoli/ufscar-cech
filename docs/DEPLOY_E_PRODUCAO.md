@@ -66,7 +66,21 @@ git pull --ff-only
 
 As migrations criam colunas geradas e índices em `production_items` e `production_authors`: podem levar alguns minutos. O `app:cache:clear --all` apaga as páginas antigas, que não estão em gzip.
 
-### Deploy da segunda fase de 12/11/2026 (ainda não publicada)
+### Deploy da correção dos departamentos (27/11/2026)
+
+Nomes e siglas oficiais dos departamentos (change `corrige-nomes-siglas-departamentos`). A migration `Version20261127120000` só corrige `researchers.department` de `IFD`, `TPP` e `CA`, e o `migrate prev` restaura os nomes antigos. Depois dela, limpe e aqueça o cache de páginas, que guarda os nomes antigos:
+
+```bash
+git pull --ff-only
+/RunCloud/Packages/php84rc/bin/php bin/console doctrine:migrations:migrate --no-interaction --env=prod
+./build.sh
+/RunCloud/Packages/php84rc/bin/php bin/console cache:clear --env=prod
+/RunCloud/Packages/php84rc/bin/php bin/console app:cache:clear --all --aquecer --url=https://cech.wab.com.br --env=prod
+```
+
+Conferência: `/departamentos`, `/departamento/IFD` (DIFD, "Departamento Interdisciplinar de Formação Docente"), `/departamento/CA` ("Colégio de Aplicação da UFSCar") e a legenda da rede em `/coautorias`.
+
+### Deploy da segunda fase de 12/11/2026
 
 Inclui a migration `Version20261112180000` (remove as chaves estrangeiras manuais duplicadas de `qualis_journal_academic_database` e a tabela `messenger_messages`, vazia).
 

@@ -35,7 +35,7 @@
             <select id="{{ uid }}-d" name="departamento" class="{{ inputClass }}">
                 <option value="">Todos os departamentos</option>
                 {% for d in departments %}
-                    <option value="{{ d.code }}" {% if filter.department == d.code %}selected{% endif %}>{{ d.name }} ({{ d.code }})</option>
+                    <option value="{{ d.code }}" {% if filter.department == d.code %}selected{% endif %}>{{ d.name }} ({{ d.code|dept_sigla }})</option>
                 {% endfor %}
             </select>
         </div>

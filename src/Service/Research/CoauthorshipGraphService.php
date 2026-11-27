@@ -8,6 +8,7 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Cache\CacheInterface;
+use App\Support\CechDepartments;
 
 /**
  * Rede de coautoria entre docentes do CECH.
@@ -135,9 +136,11 @@ final class CoauthorshipGraphService
         $cards = $this->search->loadResearchers(array_keys($nodeIds));
         $nodes = [];
         $departments = [];
+        $departmentSiglas = [];
         foreach ($cards as $id => $card) {
             $code = $card['departmentCode'] ?: 'Outros';
             $departments[$code] = $card['department'] ?: $code;
+            $departmentSiglas[$code] = $code === 'Outros' ? $code : CechDepartments::sigla($code);
             $nodes[] = [
                 'id' => (string)$id,
                 'name' => $card['name'],
@@ -152,11 +155,13 @@ final class CoauthorshipGraphService
             ];
         }
         ksort($departments);
+        ksort($departmentSiglas);
 
         return [
             'nodes' => $nodes,
             'edges' => array_map(static fn($e) => ['source' => (string)$e['a'], 'target' => (string)$e['b'], 'weight' => $e['weight']], $edges),
             'departments' => $departments,
+            'departmentSiglas' => $departmentSiglas,
             'totalPeople' => count($people),
             'totalPairs' => count($all),
             'shownPeople' => count($nodes),
@@ -300,8 +305,12 @@ final class CoauthorshipGraphService
         $majorMatrix = $this->matrix($pairs, $majorOf, MajorAreaCatalog::LABELS);
         $majorMatrix['short'] = array_map(static fn($code) => MajorAreaCatalog::SHORT[$code] ?? $code, $majorMatrix['labels']);
 
+        // Departamentos rotulados pela sigla oficial (o código do cadastro continua em `labels`)
+        $deptMatrix = $this->matrix($pairs, $deptOf, $deptNames);
+        $deptMatrix['short'] = array_map(static fn($code) => $code === 'Outros' ? $code : CechDepartments::sigla($code), $deptMatrix['labels']);
+
         return [
-            'departments' => $this->matrix($pairs, $deptOf, $deptNames),
+            'departments' => $deptMatrix,
             'majorAreas' => $majorMatrix,
         ];
     }

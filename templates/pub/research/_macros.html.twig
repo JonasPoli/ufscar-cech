@@ -29,7 +29,7 @@
 
 {# Selo do departamento, no mesmo degradê dos cartões de departamento #}
 {% macro dept_badge(code, name = null) %}
-    {% if code %}<abbr title="{{ name ?: code }}" class="no-underline rounded-md bg-gradient-to-tr from-cech-blue to-cech-teal px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide text-white shadow-sm">{{ code }}</abbr>{% endif %}
+    {% if code %}<abbr title="{{ code|dept_name(name ?: code) }}" class="no-underline rounded-md bg-gradient-to-tr from-cech-blue to-cech-teal px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide text-white shadow-sm">{{ code|dept_sigla }}</abbr>{% endif %}
 {% endmacro %}
 
 {# Departamento · vínculo · período #}
