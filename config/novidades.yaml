@@ -67,6 +67,17 @@ dicas:
 
 # Histórico, do mais recente para o mais antigo. Cada ajuste no git aparece com o código do commit.
 entradas:
+    - data: 2026-11-27
+      titulo: Nomes e siglas oficiais dos departamentos
+      resumo: Os departamentos aparecem agora com os nomes e as siglas oficiais do CECH, conforme a revisão do Centro.
+      mudancas:
+          - O Departamento Interdisciplinar de Formação Docente (DIFD) e o Departamento de Teorias e Práticas Pedagógicas (DTPP) estão com o nome correto.
+          - Os docentes do Colégio de Aplicação da UFSCar aparecem com o nome certo. Antes, eles eram mostrados como Departamento de Ciências Ambientais.
+          - As páginas, os filtros, os gráficos e a rede de coautoria mostram as siglas oficiais (DAC, DCI, DCSo, DEd, DFil, DIFD, DL, DPSi, DS e DTPP), e os gráficos dos Indicadores usam os mesmos nomes em todas as figuras.
+          - Os endereços das páginas continuam os mesmos, e a sigla oficial também abre a página do departamento.
+      commits:
+          - {hash: "72b7355", texto: "Nomes e siglas oficiais dos departamentos em todas as páginas, filtros, gráficos e na rede de coautoria; Colégio de Aplicação da UFSCar com o nome certo."}
+
     - data: 2026-11-12
       titulo: Portal mais rápido, estável e seguro
       resumo: Ajustes para o portal aguentar o acesso de robôs de busca, responder mais rápido e proteger melhor o painel.
